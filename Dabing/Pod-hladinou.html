@@ -514,6 +514,7 @@ try { zapnoutMereni("ponorka",{"file":"Pod-hladinou","title":"Pod hladinou","rad
 #gameBoot button{font:inherit;margin-top:1em;background:#ffb554;color:#101918}
 @media(min-width:2100px) and (min-height:1100px){
  body{--screenUI:1.18}
+ #panel .console:has(.meterStrip){zoom:var(--screenUI)}
  #menu,#mission,#tools,#d1View,#fieldSignal,#dispatchDock,#helpKey,#message,#action,#caption,#sheet,#prompt,#note,#card,#back,#help{zoom:var(--screenUI)}
  #menu{padding:4vh 5vw}
  #card{max-height:calc(94dvh / var(--screenUI))}
@@ -6722,7 +6723,7 @@ const frag=`
  vec2 uv=vec2(P.z+.64*P.x,P.y+.32*P.x);
  float footprint=max(length(dFdx(uv)),length(dFdy(uv)));
  float pat=(noise(uv*31.)-.5)*(1.-smoothstep(.012,.036,footprint));
- float grain=(hash(floor(uv*740.))-.5)*(1.-smoothstep(.00045,.0018,footprint));
+ float grain=(noise(uv*390.)-.5)*(1.-smoothstep(.0006,.00128,footprint));
  float grime=noise(uv*4.)-.5;float gl=F;
  if(F==3.){
  float lines=mix(noise(uv*vec2(156.,3.)+noise(uv*2.)*4.),.5,smoothstep(.002,.009,footprint));al*=.79+.33*lines+.17*pat;gl=.28;
@@ -6757,7 +6758,7 @@ const frag=`
  float damp=smoothstep(.57,.84,noise(uv*vec2(91.,6.))*.65+noise(uv*vec2(12.,2.))*.35);
  float patina=noise(uv*vec2(10.,15.));
  vec3 bump=vec3(pat,grain,noise(uv*211.)-.5);
- n=normalize(n+bump*.065);gl=clamp(gl+.11*damp-.085*patina,.12,.87);
+ n=normalize(n+bump*.024);gl=clamp(gl+.11*damp-.085*patina,.12,.87);
  al*=1.-.048*damp;
  }
  vec3 refl=reflect(-v,n);
@@ -6891,30 +6892,40 @@ let rt=new T.WebGLRenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1),samples
 const post=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1);
 const result=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{pic:{value:rt.texture},dep:{value:rt.depthTexture},px:{value:new T.Vector2()},lens:{value:new T.Vector2()},ext:exterior,night},
 vertexShader:`varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}`,
-fragmentShader:`varying vec2 q; uniform sampler2D pic,dep;uniform vec2 px,lens;uniform bool ext;uniform float night;
- vec3 pos(vec2 p){float z=.028*160./(160.-textureLod(dep,p,0.).x*(160.-.028));return vec3((p*2.-1.)*z*lens,-z);}
+fragmentShader:`varying vec2 q; uniform sampler2D pic;uniform highp sampler2D dep;uniform vec2 px,lens;uniform bool ext;uniform float night;
+
+ float depthAt(vec2 uv){
+   return .028*160./(160.-textureLod(dep,uv,0.).x*(160.-.028));
+ }
+
+ float bend(float z,vec2 uv,vec2 delta,float span){
+   float a=depthAt(uv+delta), b=depthAt(uv-delta);
+   vec2 slope=(z/vec2(a,b)-1.)/span;
+   vec2 angle=slope*inversesqrt(1.+slope*slope);
+   float valley=max(0.,angle.x+angle.y-.08);
+   float gap=max(abs(z-a),abs(z-b));
+   return valley*(1.-smoothstep(.028,.155,gap));
+ }
+ float contactLight(vec2 uv,vec2 pixel,float viewHeight){
+   float z=depthAt(uv);
+   float stepPx=clamp(floor(.0019/pixel.y+.5),1.,4.);
+   vec2 d=pixel*stepPx;
+   float s=d.y*viewHeight;
+   float occ=bend(z,uv,vec2(d.x,0.),s)+bend(z,uv,vec2(0.,d.y),s);
+   occ+=.72*(bend(z,uv,d,1.4142*s)+bend(z,uv,vec2(d.x,-d.y),1.4142*s));
+   occ+=.4*(bend(z,uv,vec2(1.,2.)*d,2.2361*s)+bend(z,uv,vec2(-2.,1.)*d,2.2361*s));
+   return 1.-min(.36,occ*.09);
+ }
+
  void main(){
- vec3 p=pos(q),c=texture2D(pic,q).rgb;vec2 st=2.*q-1.;
- if(-p.z>159.){vec3 sky=mix(vec3(.245,.321,.379),vec3(.059,.098,.131),smoothstep(-.4,.94,st.y));if(!ext)sky=mix(vec3(.019,.046,.054),vec3(.105,.164,.183),exp(-dot(st,st)*1.6));gl_FragColor=vec4(sky*(1.-dot(st,st)*.136),1.);return;}
- vec3 dx=dFdx(p),dy=dFdy(p);
- vec3 ax=pos(q+vec2(px.x,0.))-p,bx=p-pos(q-vec2(px.x,0.));
- vec3 ay=pos(q+vec2(0.,px.y))-p,by=p-pos(q-vec2(0.,px.y));
- vec3 n=normalize(cross(abs(ax.z)<abs(bx.z)?ax:bx,abs(ay.z)<abs(by.z)?ay:by)+vec3(0.,0.,1.e-12));
- float ao=0.;float radius=ext?1.4:.24;
- float angle=1.57*(mod(gl_FragCoord.x,2.)+2.*mod(gl_FragCoord.y,2.));
- vec2 v=vec2(cos(angle),sin(angle));
- int taps=px.x*px.y<1./3100000.?10:16;
- for(int i=0;i<taps;i++){
- float r=(float(i)+1.)/float(taps);
- vec2 dir=v*(.0011+min(.18,r*r*radius/(-p.z*2.)))/lens;
- vec3 d=pos(q+dir)-p;float l=length(d);
- ao+=max(0.,dot(n,d)/(l+.0003)-.065)*max(0.,1.-l/radius);
- v=mat2(-.737,.675,-.675,-.737)*v;
+ vec3 c=texture2D(pic,q).rgb;vec2 st=2.*q-1.;
+ if(depthAt(q)>159.){
+   vec3 sky=mix(vec3(.245,.321,.379),vec3(.059,.098,.131),smoothstep(-.4,.94,st.y));
+   if(!ext)sky=mix(vec3(.019,.046,.054),vec3(.105,.164,.183),exp(-dot(st,st)*1.6));
+   gl_FragColor=vec4(sky*(1.-dot(st,st)*.136),1.);return;
  }
  vec3 neighbors=(texture2D(pic,q+px*vec2(.7,.7)).rgb+texture2D(pic,q+px*vec2(-.7,.7)).rgb+texture2D(pic,q+px*vec2(.7,-.7)).rgb+texture2D(pic,q-px*.7).rgb)*.25;
- c=mix(c,neighbors,.09);
- ao*=16./float(taps);
- c*=ext?max(.67,1.-ao*.069):max(.37,1.-ao*.125);
+ c=mix(c,neighbors,.09)*contactLight(q,px,2.*lens.y);
  c=(c-.45)*1.058+.464;
  c*=1.-.092*dot(st,st);
  gl_FragColor=vec4(c,1.);
@@ -11466,7 +11477,7 @@ function reveal(id){
  let m=s[id],port=id==='port';
  show(id,(port?'Levobok · Backbord':'Pravobok · Steuerbord')+'　/　'+(!s.alarm||s.t<4||dieselCoupled(s)?'Nabíjení':s.isolated&&port?'Zajištěno':'Pohon'),mText(m),
  btn('system','Pohon',false)+btn('banksView','Baterie',false)+(!s.watchRequest&&!s.alarm?btn('less','−',false)+btn('more','+',false):'')+(!s.alarm&&!s.read.includes(id)?btn('read','Zapsat proud'):btn('return','Zpět')));
- if(!s.alarm){readingDial=null;meterFocus('A');meterStrip(id)}
+ if(!s.alarm){readingDial=null;meterFocus('all');meterStrip(id)}
  function tune(n){markChanged(m);m.setting=T.MathUtils.clamp((m.setting||0)+n,-3,3);audio.sound('latch',null,.26,.98,.12,.237)}
  listen('banksView',()=>inspectBank(port?2:1,id));listen('system',()=>{from=camera.position.clone();fromQ=camera.quaternion.clone();previousFov=camera.fov;age=0;use(port?'housing':'starHousing')});listen('less',()=>tune(-1));listen('more',()=>tune(1));
  wireRecord(m,id);listen('return',g.close);
