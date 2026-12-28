@@ -10,6 +10,10 @@
 :root{color-scheme:dark;--amber:#ffc072;--paper:#fff6e9}
 body{margin:0;background:radial-gradient(ellipse at 75% 0%,#183039,transparent 58%),#091114;color:var(--paper);font:16px/1.45 "Segoe UI",sans-serif}
 main{width:min(92%,1450px);margin:auto;padding:clamp(16px,3.8vh,44px) 0}
+@media(min-width:2100px) and (min-height:1100px){main{zoom:1.18}}
+@media(min-width:2500px) and (min-height:1330px){main{zoom:1.32}}
+@media(min-width:3100px) and (min-height:1650px){main{zoom:1.55}}
+@media(min-width:3600px) and (min-height:1900px){main{zoom:1.8}}
 header,footer,.title,.tools,.play,.more{display:flex;align-items:center;justify-content:space-between;gap:14px}
 header{padding-bottom:clamp(12px,2.4vh,24px);border-bottom:1px solid #b1c8cc30}
 header strong{letter-spacing:.03em}header span{color:#c1cecf;font-weight:400;border-left:2px solid var(--amber);padding-left:12px;margin-left:12px}
