@@ -514,7 +514,10 @@ try { zapnoutMereni("ponorka",{"file":"Pod-hladinou","title":"Pod hladinou","rad
 #gameBoot button{font:inherit;margin-top:1em;background:#ffb554;color:#101918}
 @media(min-width:2100px) and (min-height:1100px){
  body{--screenUI:1.18}
- #panel .console:has(.meterStrip){zoom:var(--screenUI)}
+ #panel :is(.console,.driveBar,.driveCaption,.orbitControls,.scopebar,.logcard,#receiver,#orbitHelp),#casualty,#hallPeel{zoom:var(--screenUI)}
+ #panel #orbitHelp{bottom:calc(2.7vh / var(--screenUI) + 137px)}
+ #panel :is(.console.balance,#receiver){max-height:calc(88dvh / var(--screenUI))}
+ body:has(#message:not(:empty)) #panel:not(:has(.wires)){padding-bottom:max(4.5vh,calc(78px * var(--screenUI)))}
  #menu,#mission,#tools,#d1View,#fieldSignal,#dispatchDock,#helpKey,#message,#action,#caption,#sheet,#prompt,#note,#card,#back,#help{zoom:var(--screenUI)}
  #menu{padding:4vh 5vw}
  #card{max-height:calc(94dvh / var(--screenUI))}
