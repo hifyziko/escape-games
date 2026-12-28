@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Únikové hry · Hi!Fyziko Virtual Lab</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--amber:#ffc072;--paper:#fff6e9}
+body{margin:0;background:radial-gradient(ellipse at 75% 0%,#183039,transparent 58%),#091114;color:var(--paper);font:16px/1.45 "Segoe UI",sans-serif}
+main{width:min(92%,1450px);margin:auto;padding:clamp(16px,3.8vh,44px) 0}
+header,footer,.title,.tools,.play,.more{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{padding-bottom:clamp(12px,2.4vh,24px);border-bottom:1px solid #b1c8cc30}
+header strong{letter-spacing:.03em}header span{color:#c1cecf;font-weight:400;border-left:2px solid var(--amber);padding-left:12px;margin-left:12px}
+small,.place,.num{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+small{color:#a7c7c8}small:before{content:"";display:inline-block;background:#7ed4b8;border-radius:50%;width:7px;height:7px;margin:0 9px 1px 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,min(5.2vw,6.6vh),72px);line-height:1;letter-spacing:-.045em;font-weight:650}
+.title{margin:clamp(18px,3vh,36px) 0;align-items:end}
+.title p,footer{font-size:14px;color:#b9c9cc}
+.library{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(12px,1.35vw,22px)}
+article{grid-column:span 2;display:flex;flex-direction:column;position:relative;isolation:isolate;border-radius:10px;overflow:hidden;border:1px solid #adc1c638;background:#0d191e}
+
+article:nth-child(-n+2){grid-column:span 3}
+article:focus-within,article:hover{border-color:var(--amber)}
+img,.cover{position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:cover;pointer-events:none}
+img{z-index:-2;transition:transform .4s}
+.cover{background:linear-gradient(180deg,#03101440 0%,transparent 25%,#04111842 43%,#060f15e8 89%,#070f14 100%)}
+article:hover img{transform:scale(1.035)}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid var(--amber);outline-offset:-3px}
+.play{flex:1;align-items:stretch;flex-direction:column;padding:clamp(14px,1.5vw,25px);min-height:clamp(220px,32vh,395px)}
+.num{align-self:flex-start;border-radius:4px;padding:5px 10px;background:#091319d9;border:1px solid #edf5f632;font-variant-numeric:tabular-nums}
+.num b{color:var(--amber);margin-right:9px}
+.place{color:var(--amber);text-shadow:0 1px 5px #000}
+h2{font-size:clamp(24px,2.3vw,39px);line-height:1.15;letter-spacing:-.035em;font-weight:650;margin-top:3px}
+.tools{align-items:flex-end;text-shadow:0 1px 6px #000}
+.go{flex:none;display:grid;place-items:center;border:1px solid #d5e5e58c;border-radius:50%;width:42px;height:42px;background:#0a151975;transition:background .15s}
+svg{width:15px;height:15px;fill:currentColor;margin-left:3px}
+.play:hover .go,.play:focus .go{color:#111d22;background:var(--amber);border-color:var(--amber)}
+.more{background:#102027;border-top:1px solid #4a6364;padding:10px clamp(14px,1.5vw,25px);font-size:13px;font-weight:600;color:#cde0e0}
+.more:hover,footer a:hover{color:var(--amber);text-decoration:underline}
+.more:after{content:"→";color:var(--amber);font-size:17px;line-height:1}
+footer{margin-top:22px;font-size:13px}footer a{color:var(--amber);white-space:nowrap}
+@media(max-width:980px){.library{grid-template-columns:1fr 1fr}article,article:nth-child(-n+2){grid-column:span 1}.play{min-height:245px}.title p{display:none}}
+@media(max-width:630px){.library{display:flex;flex-direction:column}.play{min-height:220px}header small{display:none}footer{align-items:start;flex-direction:column}main{width:92%}}
+@media(prefers-reduced-motion:reduce){img{transition:none}article:hover img{transform:none}}
+</style>
+<script>
+;(()=>{
+  if(location.origin!=='https://hifyziko.github.io' || !/^\/escape-games\/(?:index\.html)?$/.test(location.pathname)
+     || self!==top || navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack==='1'
+     || location.search.includes('check'))return
+  window.goatcounter={path:'/escape-games/',title:'Únikové hry',no_events:true}
+  const script=document.createElement('script')
+  script.dataset.goatcounter='https://hifyziko.goatcounter.com/count'
+  script.referrerPolicy='no-referrer'
+  script.async=true
+  script.src='https://gc.zgo.at/count.js'
+  document.head.appendChild(script)
+})()
+
+</script></head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><symbol id="triangle" viewBox="0 0 16 16"><path d="M2 1Q2 0 3 .6L15 7.4Q16 8 15 8.6L3 15.4Q2 16 2 15Z"/></symbol></svg>
+<main>
+<header><strong>Hi!Fyziko<span>Virtual Lab</span></strong><a href="https://hifyziko.github.io/virtual-lab/" style="color:var(--amber)">← Virtuální laboratoř</a></header>
+<div class="title"><h1>Únikové hry</h1><p>Vyber si příběh. Doporučujeme sluchátka.</p></div>
+<section class="library" aria-label="Únikové hry">
+<article>
+<img src="Dabing/documentation/hra/unikovka/strojovna-tg2.jpg" alt=""><div class="cover"></div>
+<a class="play" href="Dabing/Spustit.html">
+<span class="num"><b>01</b> Lipno</span>
+<div class="tools"><div><div class="place">Strojovna</div><h2>Poslední směna</h2></div><span class="go"><svg aria-hidden="true"><use href="#triangle"/></svg></span></div>
+</a></article>
+<article>
+<img src="U995/hra/docs/rozcestnik.jpg" alt=""><div class="cover"></div>
+<a class="play" href="Dabing/Pod-hladinou.html">
+<span class="num"><b>02</b> Celá hra · 10 kapitol</span>
+<div class="tools"><div><div class="place">Ponorka U 995</div><h2>Pod hladinou</h2></div><span class="go"><svg aria-hidden="true"><use href="#triangle"/></svg></span></div>
+</a><a class="more" href="U995/model/U995.html?hub">Virtuální prohlídka ponorky</a>
+</article>
+</section>
+<footer><span>Ve hře stiskni Esc a v nabídce zvol „Rozcestník her“.</span><span>GoatCounter počítá otevření, postup, nápovědy a herní čas bez jmen hráčů.</span></footer>
+</main><!--radios--><style>.radioBtn{display:block;color:#ffca81;border:0;border-top:1px solid #4a6364;background:#12242b;text-align:left;padding:11px 20px;font:bold 14px Segoe UI,sans-serif;cursor:pointer}.radioBtn:hover,.radioBtn:focus-visible{background:#234451;color:white}</style>
+<script>
+let playing
+const stop=()=>{if(playing){playing.a.pause();playing.a.currentTime=0;playing.b.textContent=playing.label;playing=null}}
+document.querySelectorAll('article').forEach((el,i)=>{
+ const b=document.createElement('button'),label='▶ Hlášení · '+["Velín","Můstek"][i]
+ b.className='radioBtn';b.textContent=label;el.querySelector('.play').after(b)
+ b.onclick=()=>{const same=playing?.b===b;stop();if(same)return
+ const a=new Audio('Dabing/msg-'+["smena","ponorka"][i]+'.mp3');playing={a,b,label};a.onended=stop;a.play().catch(stop);b.textContent='■ Zastavit hlášení'}
+})
+window.addEventListener('pagehide',stop)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+</script><!--/radios--></body></html>
+
