@@ -4293,7 +4293,7 @@ function passageLining(z,r,h,round){
 function deckGrille(z,len,w){
  const rows=Math.floor(len/.064),step=len/rows;
  box(iron,0,-.057,z,w,.03,len);
- for(let i=0;i<rows;i++)box(0x807d72,0,-.013,z+step*(i+.5-rows*.5),w,.032,.017);
+ for(let i=0;i<rows;i++)box(0x807d72,0,-.012,z+step*(i+.5-rows*.5),w,.032,.017);
  for(let i=-5;i<=5;i++)box(0x676863,w*i/11,-.016,z,.012,.038,len);
  for(let d of sides)box(gray,d*w*.5,-.016,z,.024,.038,len)
 }
@@ -6700,15 +6700,15 @@ shell();electric();diesel();quarters();control();bow();outfit();outer();mountVal
 
 let exterior={value:false},night={value:0},arc={value:0},power={value:1},layouts=new Map(),paint=new Map();
 const vert=`
- varying vec3 P,N,C; varying vec2 U; varying float F;
+ varying vec3 P,N,C; varying vec2 U; flat varying int finishCode;
  attribute float finish;
  void main(){
  mat4 a=modelMatrix*instanceMatrix;vec4 p=a*vec4(position,1.);
  P=p.xyz; N=normalize(transpose(inverse(mat3(a)))*normal);
- C=instanceColor;F=finish;U=uv;gl_Position=projectionMatrix*viewMatrix*p;
+ C=instanceColor;finishCode=int(floor(finish*1000.+.5));U=uv;gl_Position=projectionMatrix*viewMatrix*p;
  }`;
 const frag=`
- varying vec3 P,N,C; varying vec2 U; varying float F;
+ varying vec3 P,N,C; varying vec2 U; flat varying int finishCode;
  uniform bool ext;uniform float night,arc,power;
  uniform sampler2D img;
  float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
@@ -6724,18 +6724,18 @@ const frag=`
  float footprint=max(length(dFdx(uv)),length(dFdy(uv)));
  float pat=(noise(uv*31.)-.5)*(1.-smoothstep(.012,.036,footprint));
  float grain=(noise(uv*390.)-.5)*(1.-smoothstep(.0006,.00128,footprint));
- float grime=noise(uv*4.)-.5;float gl=F;
- if(F==3.){
+ float grime=noise(uv*4.)-.5;float F=float(finishCode)*.001;float gl=min(F,1.);
+ if(finishCode==3000){
  float lines=mix(noise(uv*vec2(156.,3.)+noise(uv*2.)*4.),.5,smoothstep(.002,.009,footprint));al*=.79+.33*lines+.17*pat;gl=.28;
- }else if(F==4.){
- vec2 p=vec2(P.x,P.z)*25.;vec2 id=floor(p);vec2 d=fract(p)-.5;d=vec2(d.x+d.y,d.x-d.y);
+ }else if(finishCode==4000){
+ vec2 p=vec2(P.x,P.z)*25.;float tread=1.-smoothstep(.085,.35,max(length(dFdx(p)),length(dFdy(p))));vec2 id=floor(p);vec2 d=fract(p)-.5;d=vec2(d.x+d.y,d.x-d.y);
  if(mod(id.x+id.y,2.)>0.)d=d.yx;
  float ridge=1.-smoothstep(.71,1.08,length(d*vec2(1.54,5.83)));
- al*=.883+.30*ridge+.06*grime;
- n=normalize(n+vec3(.3*d.y,0.,-.3*d.y)*ridge*13.);gl=.24;
+ al*=.883+.30*mix(.14,ridge,tread)+.06*grime;
+ n=normalize(n+vec3(.3*d.y,0.,-.3*d.y)*ridge*13.*tread);gl=.24;
  }
  // Enamel on the engine castings, local to the oil galleries and head joints.
- if(!ext&&abs(F-.46)<.001){
+ if(!ext&&finishCode==460){
   float streak=noise(uv*vec2(79.,5.)+grime*.36);
   float lip=abs(P.y-1.319);
   float joint=1.-smoothstep(.0,.032+.11*streak*streak,lip);
@@ -6746,15 +6746,15 @@ const frag=`
   al*=.94+.10*pat+.12*grain+.11*grime;
   n=normalize(n+.078*vec3(grain,pat,streak-.5));
  }
- if(!ext&&F==.72){
+ if(!ext&&finishCode==720){
  float d=abs(dot(n,v));float nick=noise(uv*155.)+.28*noise(uv*441.);
  float scrape=smoothstep(.86,1.13,nick+.19*(1.-d)+.1*grime);
  al=mix(al,vec3(.49,.477,.438),scrape*.64);
  }
- if(!ext&&F<1.){float stain=noise(uv*vec2(8.,3.));al*=.929+.105*stain+.024*smoothstep(.64,.77,pat+.5);gl+=.14*stain;} al*=ext?1.+pat*.014+grime*.02:1.+grain*.016+pat*.051+grime*.077;
+ if(!ext&&finishCode<1000){float stain=noise(uv*vec2(8.,3.));al*=.929+.105*stain+.024*smoothstep(.64,.77,pat+.5);gl+=.14*stain;} al*=ext?1.+pat*.014+grime*.02:1.+grain*.016+pat*.051+grime*.077;
  // Cast paint has a shallow orange-peel texture. Narrow vertical damp streaks
  // alter specular width rather than the colour of the instrument graphics.
- if(!ext&&F>.2&&F<1.){
+ if(!ext&&finishCode>200&&finishCode<1000){
  float damp=smoothstep(.57,.84,noise(uv*vec2(91.,6.))*.65+noise(uv*vec2(12.,2.))*.35);
  float patina=noise(uv*vec2(10.,15.));
  vec3 bump=vec3(pat,grain,noise(uv*211.)-.5);
@@ -6796,7 +6796,7 @@ const frag=`
  col+=.048*pow(1.-min(abs(sz),1.),2.)*smoothstep(.72,2.3,P.y);
  col*=mix(vec3(1.),vec3(1.02,.244,.114),night);
  col=mix(col,vec3(.105,.092,.073),smoothstep(2.5,15.,length(cameraPosition-P))*.72);
- if(F==5.)col=mix(vec3(1.,1.,.98),vec3(1.,.285,.148),night);
+ if(finishCode==5000)col=mix(vec3(1.,1.,.98),vec3(1.,.285,.148),night);
  }
  #ifdef BANK
  vec3 keyLight=normalize(vec3(.39,.84,.42));
@@ -8351,7 +8351,7 @@ function diveSequence(machine){
  }));dome.frustumCulled=false;dome.renderOrder=-5;sea.add(dome);
  const skin=new T.ShaderMaterial({side:T.DoubleSide,uniforms:common,vertexShader:vert,
  fragmentShader:water+`
- varying vec3 P,N,C;varying float F;
+ varying vec3 P,N,C;
  void main(){
   float cut=3.63*smoothstep(23.62,25.1,t);
   float boundary=length(vec2(P.z-18.1,(P.y-.69)*1.46))-cut;
@@ -10282,7 +10282,7 @@ function buildChargingSection(){
   uniforms:{clock,wide,skinAlpha:{value:1}},side:T.DoubleSide,
   vertexShader:`
    attribute float kind;
-   varying vec3 P,N,C; varying float K;
+   varying vec3 P,N,C; flat varying float K;
    void main(){
     mat4 m=modelMatrix*instanceMatrix;
     vec4 p=m*vec4(position,1.);
@@ -10291,7 +10291,7 @@ function buildChargingSection(){
     gl_Position=projectionMatrix*viewMatrix*p;
    }`,
   fragmentShader:`
-   varying vec3 P,N,C;varying float K;
+   varying vec3 P,N,C;flat varying float K;
    uniform float clock,wide,skinAlpha;
    void main(){
     float x=P.x,y=P.y,z=P.z;
