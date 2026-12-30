@@ -620,6 +620,11 @@ function zapnoutMereni(id, game) {
       navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return
 
   const queue = []
+  // Jedna běžná návštěva v přehledu stránek. Události hranosti zůstávají samostatné.
+  if (id === 'jama') queue.push({
+    path: '/escape-games/Dabing/' + game.file + '.html',
+    title: game.title, event: false, referrer: () => ''
+  })
   let ready = false, failed = false
   function send(event, title) {
     if (failed) return
